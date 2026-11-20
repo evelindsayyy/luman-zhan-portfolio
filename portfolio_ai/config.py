@@ -77,6 +77,11 @@ from .runtime import runtime
 # Nova Micro: the cheapest Bedrock model that supports prompt caching.
 DEFAULT_MODEL_ID = "us.amazon.nova-micro-v1:0"
 
+# The account's home region. The model ID is a US cross-region inference
+# profile, so Bedrock may serve a call from us-east-1, us-east-2 or us-west-2;
+# the IAM policy for the site allows exactly those, through this profile only.
+AWS_REGION = "us-east-2"
+
 
 @dataclasses.dataclass(frozen=True)
 class Config:
@@ -113,7 +118,7 @@ class Config:
         use default credential chain (~/.aws/credentials or IAM role)
         """
         return cls(
-            aws_region="us-east-1",
+            aws_region=AWS_REGION,
         )
 
     @classmethod
@@ -126,7 +131,7 @@ class Config:
         and take down every /api route, /api/hello included.
         """
         return cls(
-            aws_region="us-east-1",
+            aws_region=AWS_REGION,
             aws_access_key_id=os.environ.get("AWS_ACCESS_KEY_ID"),
             aws_secret_access_key=os.environ.get("AWS_SECRET_ACCESS_KEY"),
         )
