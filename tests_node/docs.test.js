@@ -44,15 +44,15 @@ test("every `mise run` task the docs name exists", () => {
     [...readFileSync(join(ROOT, "mise.toml"), "utf8").matchAll(/^\[tasks\.([\w-]+)\]/gm)].map((m) => m[1]),
   );
   for (const file of docFiles()) {
-    for (const [, name] of readFileSync(file, "utf8").matchAll(/(?:^|`)mise run ([\w-]+)/gm)) {
+    for (const [, name] of readFileSync(file, "utf8").matchAll(/(?:^\s*|`)mise run ([\w-]+)/gm)) {
       assert.ok(tasks.has(name), `${file}: mise run ${name}`);
     }
   }
 });
 
-test("the docs hold nothing private", () => {
+test("the docs and .env.example hold nothing private", () => {
   const phone = /\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/;
-  for (const file of docFiles()) {
+  for (const file of [...docFiles(), join(ROOT, ".env.example")]) {
     const text = readFileSync(file, "utf8");
     assert.doesNotMatch(text, /\b\d{12}\b/, `${file}: looks like an AWS account ID`);
     assert.doesNotMatch(text, /\b(AKIA|ASIA)[A-Z0-9]{16}\b/, `${file}: looks like an AWS access key`);

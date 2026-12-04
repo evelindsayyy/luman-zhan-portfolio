@@ -5,7 +5,7 @@ way they are, see [decisions](decisions/README.md).
 
 ## 1. Install
 
-You need Python 3.12, Node 24, pnpm 10 and [uv](https://docs.astral.sh/uv/).
+You need Python 3.12 or newer (CI and Vercel use 3.12), Node 24, pnpm 10 and [uv](https://docs.astral.sh/uv/).
 The easiest way is [mise](https://mise.jdx.dev), which reads `mise.toml` and
 installs the right versions:
 
@@ -28,19 +28,24 @@ Node must be 22.18 or newer (24 is what CI uses): the Node tests import the
 TypeScript files in `data/` directly, which needs Node's built-in type
 stripping.
 
+Only for the changes in section 5: `cwebp` and `ffmpeg` (demo media) and
+`pdftoppm` from poppler (the resume preview); on macOS,
+`brew install webp ffmpeg poppler`.
+
 ## 2. Run
 
 ```bash
 mise run dev
 ```
 
-This stops any dev servers already running, then starts Next.js on
+This first stops every Next.js and uvicorn dev server running on the
+machine, other projects' included (`kill-dev-servers.py`), then starts Next.js on
 http://localhost:3000 and FastAPI on http://127.0.0.1:8000. In development
 Next.js forwards `/api/*` to FastAPI (see `next.config.js`), so the site and
 the chat both work from port 3000. FastAPI's API docs are at
 http://localhost:3000/docs.
 
-Without mise, run these in two terminals:
+Without mise, `pnpm dev` starts both, or run them in two terminals:
 
 ```bash
 pnpm exec next dev
@@ -74,7 +79,9 @@ node --test tests_node/*.test.js
 | `tests_python/` | the API: config, the model call and its cached prompt, the limits and rate limiter |
 | `tests_node/content.test.js` | content rules: every number has a source, no phone number, one public email, the knowledge base is up to date |
 | `tests_node/media.test.js` | demo media: files exist, fit the size budget, sizes match the files, alt text |
+| `tests_node/media-logic.test.js` | when a demo clip plays, and when a click closes the full-size viewer |
 | `tests_node/chat-limits.test.js` | the chat page and the API use the same limits |
+| `tests_node/utils.test.js` | small helpers in `lib/` |
 | `tests_node/docs.test.js` | these docs: links resolve, `mise run` tasks exist, nothing private |
 
 CI (`.github/workflows/ci.yml`) runs both suites and `pnpm build` on every
@@ -144,13 +151,21 @@ for the empty chat, `follow-ups.ts` for "Ask next".
      ffmpeg -i public/media/<item-id>/name.mp4 -frames:v 1 poster.png
      cwebp -q 82 poster.png -o public/media/<item-id>/name-poster.webp
      ```
+   Only `.webp` pictures and `.mp4` clips are supported.
 2. Add an entry to the item's `media` list in `data/experience.ts` or
-   `data/projects.ts`: `kind`, `src`, `alt` (what it shows, for screen
-   readers), `caption`, `width`, `height`, and `poster` for a clip. Get the
-   size with `sips -g pixelWidth -g pixelHeight <file>`.
-3. Run the tests: they fail if the file is over budget, the size does not
-   match, or there are more than three per item. The first entry is shown
-   large; numbers in a screenshot must match the site's.
+   `data/projects.ts`:
+   - `kind`: `"image"` or `"video"`;
+   - `src` (and `poster` for a video): paths starting with `/media/<item-id>/`;
+     an image has no `poster`;
+   - `alt`: what it shows, for screen readers, at least 20 characters;
+   - `caption`: one line;
+   - `width`, `height`: the file's size in pixels. Get it with
+     `ffprobe -v error -show_entries stream=width,height -of csv=p=0 <file>`
+     (or `sips -g pixelWidth -g pixelHeight <file>` on macOS).
+3. Run the tests: they fail if a rule above is broken, the file is over
+   budget, the size does not match, or an item has more than three. The first
+   entry is shown large; numbers in a screenshot must match the site's. The AI
+   Interviewer has none until there is a screenshot I am allowed to share.
 
 ### Switch the model
 
@@ -171,9 +186,14 @@ pdftoppm -png -singlefile -scale-to-x 946 -scale-to-y 1224 public/resume.pdf pub
 
 ### Add a Python dependency
 
-Add it to `pyproject.toml`, run `uv sync --all-extras`, then
-`mise run export` to refresh `requirements.txt`. Vercel installs from
-`requirements.txt` only.
+Add it to `pyproject.toml`, run `uv sync --all-extras`, then refresh
+`requirements.txt`, which is all Vercel installs from:
+
+```bash
+mise run export
+# without mise:
+uv export --format requirements-txt --no-dev --no-emit-project > requirements.txt
+```
 
 ## 6. Deploy
 
@@ -199,7 +219,8 @@ Git.
 | port 3000 or 8000 already in use | `mise run kill` stops old dev servers |
 | `next: command not found` | run `pnpm install`; start Next.js with `pnpm exec next dev` |
 | the chat says it can't answer right now | check the FastAPI terminal: usually missing AWS credentials, or no Bedrock access to Nova Micro in that account |
-| the chat says "too many requests" | the hourly limit; restart FastAPI locally to reset it (counts are kept in memory) |
+| the chat says "You've reached the question limit for now" | the hourly limit; restart FastAPI locally to reset it (counts are kept in memory) |
+| the chat says "That's the 10-question limit for one chat" | start a new chat |
 | CI fails: knowledge-base.md is stale | `mise run kb-build`, commit the result |
 | a media test fails on size | re-read the file's size and update `width`/`height`, or compress it further |
-| a Node test fails with a syntax error in a `.ts` file | Node is too old; use Node 24 |
+| Node tests fail with `ERR_UNKNOWN_FILE_EXTENSION ".ts"` | Node is too old; use Node 24 |

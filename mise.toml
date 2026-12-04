@@ -1,13 +1,10 @@
-# See claude code environment variables documents at https://code.claude.com/docs/en/settings
 [env]
 
 [tools]
-claude = "latest"
 python = "3.12"
-ruff = "latest"
 uv = "latest"
 node = "24"
-pnpm = "latest"
+pnpm = "10"
 
 # === Tasks
 [tasks.venv-create]

@@ -12,8 +12,8 @@ other.
 All content lives in `data/` (TypeScript). The pages render it, and
 `scripts/build-kb.mjs` turns the same files into
 `portfolio_ai/prompts/knowledge-base.md`. Every number is a fact in
-`data/facts.ts` with a source. CI runs the generator in check mode and
-fails if the committed file is stale.
+`data/facts.ts` with a source. A test compares the committed file with a
+fresh build, so CI fails if it is stale.
 
 ## Why
 
