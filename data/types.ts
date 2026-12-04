@@ -20,13 +20,9 @@ export interface Link {
   href: string
 }
 
-/** A screenshot or a short silent looping video, stored under public/media/<item id>/. */
-export interface Media {
-  kind: "image" | "video"
+interface MediaBase {
   /** Path under public/, e.g. "/media/lyricmood/demo.webp". */
   src: string
-  /** Still frame for a video; required when kind is "video". */
-  poster?: string
   /** What the picture shows, for screen readers. */
   alt: string
   /** One line under the picture. */
@@ -34,6 +30,12 @@ export interface Media {
   width: number
   height: number
 }
+
+/** A screenshot or a short silent looping video, stored under public/media/<item id>/. */
+export type Media =
+  | (MediaBase & { kind: "image"; poster?: never })
+  /** A video carries a still frame, shown before it plays and for reduced motion. */
+  | (MediaBase & { kind: "video"; poster: string })
 
 export interface Item {
   /** Stable id, used in the URL hash: #experience/<id>. */

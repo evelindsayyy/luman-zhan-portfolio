@@ -5,10 +5,11 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 
 import { experience } from "../data/experience.ts";
 import { projects } from "../data/projects.ts";
+import { mediaSize } from "./media-size.js";
 
 const IMAGE_MAX_BYTES = 500 * 1024;
 const VIDEO_MAX_BYTES = 1.5 * 1024 * 1024;
@@ -39,6 +40,16 @@ test("every media entry has a size", () => {
   for (const { m } of entries) {
     assert.ok(Number.isInteger(m.width) && m.width > 0, `${m.src} width`);
     assert.ok(Number.isInteger(m.height) && m.height > 0, `${m.src} height`);
+  }
+});
+
+test("every media entry's size matches its file", () => {
+  for (const { m } of entries) {
+    const files = [m.src, m.poster].filter(Boolean);
+    for (const src of files) {
+      const size = mediaSize(readFileSync(publicPath(src)), src);
+      assert.deepEqual(size, { width: m.width, height: m.height }, `public${src}`);
+    }
   }
 });
 
