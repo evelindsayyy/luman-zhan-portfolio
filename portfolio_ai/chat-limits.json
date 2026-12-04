@@ -1,0 +1,7 @@
+{
+  "maxMessageChars": 1000,
+  "maxQuestions": 10,
+  "maxHistoryChars": 40000,
+  "visitorPerHour": 20,
+  "ipPerHour": 60
+}

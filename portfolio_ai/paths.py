@@ -17,6 +17,8 @@ class PathEnum:
     dir_prompts = dir_package / "prompts"
     path_instruction_md = dir_prompts / "instruction.md"
     path_knowledge_base_md = dir_prompts / "knowledge-base.md"
+    # Read by the API (config.py) and by the chat page, so the two agree.
+    path_chat_limits_json = dir_package / "chat-limits.json"
 
     @cached_property
     def instruction_content(self) -> str:

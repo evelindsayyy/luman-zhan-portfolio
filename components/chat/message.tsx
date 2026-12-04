@@ -110,13 +110,29 @@ export function ThinkingMessage() {
 }
 
 /** Shown when the request itself fails (the server's own fallback arrives as a normal answer). */
-export function ErrorMessage({ text }: { text: string }) {
+export function ErrorMessage({
+  text,
+  action,
+  polite,
+}: {
+  text: string
+  action?: { label: string; onClick: () => void }
+  /** Announce without interrupting, e.g. while the last answer is still being read out. */
+  polite?: boolean
+}) {
   return (
-    <div className="row ai" role="alert">
+    <div className="row ai" role={polite ? "status" : "alert"}>
       <AiAvatar />
       <div className="bubble">
         <div className="ans">
           <p>{text}</p>
+          {action && (
+            <p>
+              <button type="button" className="linkish" onClick={action.onClick}>
+                {action.label}
+              </button>
+            </p>
+          )}
         </div>
       </div>
     </div>

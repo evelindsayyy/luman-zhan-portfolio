@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 
 import { matchTopics } from "@/data/follow-ups"
 import { profile } from "@/data/profile"
+import CHAT_LIMITS from "@/portfolio_ai/chat-limits.json"
 import { Glow } from "@/components/pointer-effects"
 import { ChatHeader } from "./chat-header"
 import { FollowUps } from "./follow-ups"
@@ -53,11 +54,17 @@ export function Chat() {
   const [input, setInput] = useState("")
   const endRef = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
+  const focusInput = useRef(false)
   const { messages, setMessages, sendMessage, status, stop, error, clearError } = useChat()
 
   const isLoading = status === "streaming" || status === "submitted"
   const last = messages[messages.length - 1]
   const lastQuestion = [...messages].reverse().find((m) => m.role === "user")
+  // The API refuses more than this per chat; stop here so nobody hits that.
+  // Only answered questions count: one that failed (an error, the hourly
+  // limit) can be asked again. While an answer streams, the chat stays open.
+  const answered = messages.filter((m, i) => m.role === "user" && messages[i + 1]?.role === "assistant").length
+  const chatFull = !isLoading && answered >= CHAT_LIMITS.maxQuestions
 
   // Topics already asked, so follow-ups never repeat a question.
   const asked = useMemo(
@@ -66,9 +73,12 @@ export function Chat() {
   )
 
   const ask = (text: string) => {
-    if (isLoading || !text.trim()) return
+    if (isLoading || chatFull || !text.trim()) return
     clearError()
     pinned.current = true
+    // A question left without an answer failed; drop it so the API counts
+    // the same questions this page does.
+    if (last?.role === "user") setMessages(messages.slice(0, -1))
     sendMessage({ text })
   }
 
@@ -78,7 +88,16 @@ export function Chat() {
     setMessages([])
     setInput("")
     window.scrollTo({ top: 0 })
+    focusInput.current = true
   }
+
+  // The button that started the new chat is gone; give keyboard users the text
+  // box once the empty chat has rendered and the box is enabled again.
+  useEffect(() => {
+    if (!focusInput.current || messages.length > 0) return
+    focusInput.current = false
+    document.querySelector<HTMLTextAreaElement>(".composer textarea")?.focus()
+  }, [messages])
 
   // Follow the answer as it streams, unless the visitor scrolled up to read.
   useEffect(() => {
@@ -110,7 +129,14 @@ export function Chat() {
           ))}
           {status === "submitted" && last?.role === "user" && <ThinkingMessage />}
           {error && <ErrorMessage text={errorText(error)} />}
-          {status === "ready" && !error && last?.role === "assistant" && lastQuestion && (
+          {chatFull && (
+            <ErrorMessage
+              polite
+              text={`That’s the ${CHAT_LIMITS.maxQuestions}-question limit for one chat.`}
+              action={{ label: "Start a new chat", onClick: newChat }}
+            />
+          )}
+          {status === "ready" && !error && !chatFull && last?.role === "assistant" && lastQuestion && (
             <FollowUps question={messageText(lastQuestion)} asked={asked} onAsk={ask} />
           )}
           <p className="sr-only" role="status">
@@ -124,6 +150,8 @@ export function Chat() {
             setInput={setInput}
             isLoading={isLoading}
             stop={stop}
+            maxLength={CHAT_LIMITS.maxMessageChars}
+            closed={chatFull ? "This chat is full. Start a new chat to keep asking." : undefined}
             onSend={() => {
               ask(input)
               setInput("")

@@ -70,8 +70,10 @@ That's it. No need to add ``if runtime.is_xxx()`` checks anywhere else.
 """
 
 import os
+import json
 import dataclasses
 
+from .paths import path_enum
 from .runtime import runtime
 
 # Nova Micro: the cheapest Bedrock model that supports prompt caching.
@@ -81,6 +83,41 @@ DEFAULT_MODEL_ID = "us.amazon.nova-micro-v1:0"
 # profile, so Bedrock may serve a call from us-east-1, us-east-2 or us-west-2;
 # the IAM policy for the site allows exactly those, through this profile only.
 AWS_REGION = "us-east-2"
+
+
+@dataclasses.dataclass(frozen=True)
+class ChatLimits:
+    """
+    What one visitor may ask. The values live in chat-limits.json, which the
+    chat page reads too, so the text box and the API enforce the same numbers.
+
+    Attributes:
+        max_message_chars: Longest question accepted.
+        max_questions: Questions per chat; a new chat starts the count again.
+        max_history_chars: Cap on the whole history sent with a question. A
+            real chat stays well under it; it stops a forged history from
+            being billed as input.
+        visitor_per_hour: Questions per browser (IP plus fingerprint) per hour.
+        ip_per_hour: Questions per IP per hour, so a changed fingerprint does
+            not reset the count; higher, since an office or campus shares one IP.
+    """
+
+    max_message_chars: int
+    max_questions: int
+    max_history_chars: int
+    visitor_per_hour: int
+    ip_per_hour: int
+
+    @classmethod
+    def load(cls) -> "ChatLimits":
+        raw = json.loads(path_enum.path_chat_limits_json.read_text(encoding="utf-8"))
+        return cls(
+            max_message_chars=raw["maxMessageChars"],
+            max_questions=raw["maxQuestions"],
+            max_history_chars=raw["maxHistoryChars"],
+            visitor_per_hour=raw["visitorPerHour"],
+            ip_per_hour=raw["ipPerHour"],
+        )
 
 
 @dataclasses.dataclass(frozen=True)
@@ -100,7 +137,9 @@ class Config:
             the Plan B model (Claude Haiku on Bedrock) is switched on without
             a code change.
         max_output_tokens: Cap on one reply's length, the main cost lever.
-        temperature: Low, because answers should stick to the knowledge base.
+        temperature: Low, because answers should stick to the knowledge base;
+            at 0.3 the same question drew a different number from run to run.
+        chat_limits: Message length, questions per chat and rate limits.
     """
 
     aws_region: str | None = dataclasses.field(default=None)
@@ -110,7 +149,8 @@ class Config:
         default_factory=lambda: os.environ.get("CHAT_MODEL_ID") or DEFAULT_MODEL_ID
     )
     max_output_tokens: int = dataclasses.field(default=600)
-    temperature: float = dataclasses.field(default=0.3)
+    temperature: float = dataclasses.field(default=0.1)
+    chat_limits: ChatLimits = dataclasses.field(default_factory=ChatLimits.load)
 
     @classmethod
     def new_in_local_runtime(cls):

@@ -13,6 +13,8 @@ export interface Fact {
   label: string
   /** Where to verify it. */
   source: string
+  /** For the AI assistant only, not shown on the page: what this number does not say. */
+  scope?: string
 }
 
 export const facts = {
@@ -36,6 +38,7 @@ export const facts = {
     value: "50% → 61%",
     label: "win rate over the base model after the QLoRA-DPO fine-tune",
     source: "Code+ DPO evaluation run (internal branch, not in the public repo)",
+    scope: "the sizes of the DPO training and evaluation sets are not published on this site; the 20+ models and 15+ suites belong to the evaluation framework, not to the DPO run",
   },
   // Lumina Reach (EasyScaleCloud)
   "lumina-sql": {

@@ -175,7 +175,7 @@ Quote these exactly; do not round, combine or extrapolate. Some evidence is inte
 - 20+ × 15+: models benchmarked on Duke's AI Gateway × task suites (source: AI Model Advisor evaluation results, summer 2026)
 - 0.23 ≈ 0.27: LLM judge vs human consensus (Cohen's κ), next to agreement between humans (Fleiss' κ) (source: security-and-qa-for-ai-models docs/validation-study.md)
 - 180 labels: human preference study: 6 raters, 60 pairwise comparisons (source: security-and-qa-for-ai-models docs/validation-study.md)
-- 50% → 61%: win rate over the base model after the QLoRA-DPO fine-tune (source: Code+ DPO evaluation run (internal branch, not in the public repo))
+- 50% → 61%: win rate over the base model after the QLoRA-DPO fine-tune (source: Code+ DPO evaluation run (internal branch, not in the public repo)). Note: the sizes of the DPO training and evaluation sets are not published on this site; the 20+ models and 15+ suites belong to the evaluation framework, not to the DPO run.
 - 90%+: SQL accuracy on 50+ analyst-authored golden queries (source: EasyScaleCloud evaluation harness (internship work, not in the public repo yet))
 - <2%: hallucination rate on the golden queries (source: EasyScaleCloud evaluation harness (internship work, not in the public repo yet))
 - 95%+: citation accuracy on the golden queries (source: EasyScaleCloud evaluation harness (internship work, not in the public repo yet))
@@ -195,4 +195,4 @@ Quote these exactly; do not round, combine or extrapolate. Some evidence is inte
 
 ## How to answer (repeats RULE 5)
 
-Summarize; do not copy the layout of this knowledge base. Write one sentence that answers the question, then two to four bullets, each a single line that starts with a bold label and a colon, like `- **Label:** text`. Nothing after the last bullet.
+Summarize; do not copy the layout of this knowledge base. Write one sentence that answers the question, then two to four bullets, each a single line that starts with a bold label and a colon, like `- **Label:** text`. Nothing after the last bullet. Links are markdown, like `[GitHub](url)`, never bare URLs.

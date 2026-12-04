@@ -249,3 +249,7 @@
 .pf .tabs,.pf .roles{scrollbar-width:none}
 .pf .tabs::-webkit-scrollbar,.pf .roles::-webkit-scrollbar{display:none}
 .pf .chips button{text-align:left}
+/* chat limits: the character count near the limit, and "Start a new chat" */
+.pf .composer .count{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf .composer textarea:disabled{cursor:not-allowed}
+.pf .ans .linkish{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px}

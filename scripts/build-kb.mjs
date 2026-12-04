@@ -113,7 +113,7 @@ function factsSection() {
     "",
     "Quote these exactly; do not round, combine or extrapolate. Some evidence is internal (not in a public repo); say so if asked where to check.",
     "",
-    ...Object.values(facts).map((f) => `- ${f.value}: ${f.label} (source: ${f.source})`),
+    ...Object.values(facts).map((f) => `- ${f.value}: ${f.label} (source: ${f.source})${f.scope ? `. Note: ${f.scope}.` : ""}`),
   ];
 }
 
@@ -124,7 +124,7 @@ function answerFormatSection() {
   return [
     "## How to answer (repeats RULE 5)",
     "",
-    "Summarize; do not copy the layout of this knowledge base. Write one sentence that answers the question, then two to four bullets, each a single line that starts with a bold label and a colon, like `- **Label:** text`. Nothing after the last bullet.",
+    "Summarize; do not copy the layout of this knowledge base. Write one sentence that answers the question, then two to four bullets, each a single line that starts with a bold label and a colon, like `- **Label:** text`. Nothing after the last bullet. Links are markdown, like `[GitHub](url)`, never bare URLs.",
   ];
 }
 
