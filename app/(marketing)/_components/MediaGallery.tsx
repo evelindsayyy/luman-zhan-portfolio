@@ -78,6 +78,12 @@ function LoopingVideo({ m, reducedMotion }: { m: Media; reducedMotion: boolean }
   )
 }
 
+// The picture's alt text names its button, so screen readers hear what the
+// picture shows; this hidden prefix says what pressing it does.
+function OpenLabel() {
+  return <span className="sr-only">Open full size: </span>
+}
+
 function ExpandIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -126,12 +132,8 @@ export default function MediaGallery({ media, title }: { media: readonly Media[]
               </button>
             </>
           ) : (
-            <button
-              type="button"
-              className="open"
-              aria-label={`Open full size: ${main.caption}`}
-              onClick={(e) => open(0, e.currentTarget)}
-            >
+            <button type="button" className="open" onClick={(e) => open(0, e.currentTarget)}>
+              <OpenLabel />
               <Image src={main.src} alt={main.alt} width={main.width} height={main.height} sizes={PANEL_SIZES} />
             </button>
           )}
@@ -143,11 +145,8 @@ export default function MediaGallery({ media, title }: { media: readonly Media[]
         <ul className="thumbs">
           {rest.map((m, i) => (
             <li key={m.src}>
-              <button
-                type="button"
-                aria-label={`Open full size: ${m.caption}`}
-                onClick={(e) => open(i + 1, e.currentTarget)}
-              >
+              <button type="button" onClick={(e) => open(i + 1, e.currentTarget)}>
+                <OpenLabel />
                 <Image
                   src={m.poster ?? m.src}
                   alt={m.alt}
