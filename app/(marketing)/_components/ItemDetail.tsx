@@ -2,9 +2,10 @@ import type { ReactNode } from "react"
 
 import { facts } from "@/data/facts"
 import type { Item } from "@/data/types"
+import MediaGallery from "./MediaGallery"
 
-// One role or project, read top to bottom: what it is → numbers → how it was
-// done → why it matters → stack → links. Every number comes from facts.ts.
+// One role or project, read top to bottom: what it is → numbers → demo → how
+// it was done → why it matters → stack → links. Every number comes from facts.ts.
 export default function ItemDetail({
   item,
   subLine,
@@ -33,6 +34,7 @@ export default function ItemDetail({
           ))}
         </div>
       )}
+      {item.media?.length ? <MediaGallery media={item.media} title={item.title} /> : null}
       <h3 className="sub">{doneLabel}</h3>
       <ul className="did">
         {item.points.map((p) => (
