@@ -52,7 +52,7 @@ depends = ["test-python", "test-node"]
 
 [tasks.next-dev]
 description = "🌐 Start Next.js development server"
-run = "next dev"
+run = "pnpm exec next dev"
 
 [tasks.fastapi-dev]
 description = "⚙️ Start FastAPI development server"
