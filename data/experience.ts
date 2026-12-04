@@ -67,6 +67,33 @@ export const experience: Experience[] = [
       },
     ],
     stack: ["Python", "LLM-as-judge", "Execution-based scoring", "vLLM", "Slurm", "TRL + PEFT", "PyTorch"],
+    media: [
+      {
+        kind: "video",
+        src: "/media/ai-model-advisor/walkthrough.mp4",
+        poster: "/media/ai-model-advisor/walkthrough-poster.webp",
+        alt: "Walkthrough of AI Model Advisor: value-weighted eval results for Duke policy Q&A, the suite-by-model matrix, judge rationales per rubric dimension, and Hugging Face artifact scans",
+        caption: "A walkthrough of the evaluation dashboard.",
+        width: 960,
+        height: 574,
+      },
+      {
+        kind: "image",
+        src: "/media/ai-model-advisor/eval-matrix.webp",
+        alt: "Eval matrix: average score per task suite (rows) for each model (columns), such as GPT-4.1, Llama 4 and gpt-5",
+        caption: "Score per task suite for each model.",
+        width: 1600,
+        height: 914,
+      },
+      {
+        kind: "image",
+        src: "/media/ai-model-advisor/judge-rationales.webp",
+        alt: "Judge rationales: for one Duke policy question, the judge's score and one-sentence reason for accuracy, citation precision, policy adherence, contextualization and tone",
+        caption: "The judge explains each score, one rubric dimension at a time.",
+        width: 1600,
+        height: 1000,
+      },
+    ],
     links: [{ label: "View on GitHub →", href: "https://github.com/evelindsayyy/security-and-qa-for-ai-models" }],
   },
   {
@@ -120,6 +147,16 @@ export const experience: Experience[] = [
       },
     ],
     stack: ["Strands Agents", "Bedrock AgentCore", "MCP", "IAM (SigV4)", "Snowflake", "Python"],
+    media: [
+      {
+        kind: "image",
+        src: "/media/lumina-reach/home.webp",
+        alt: "Lumina Reach home page: a search box over the agent's example questions, with the four business threads as results",
+        caption: "The home page of the live demo.",
+        width: 1280,
+        height: 820,
+      },
+    ],
     links: [
       { label: "View on GitHub →", href: "https://github.com/evelindsayyy/lumina_reach_analytics_agent-project" },
       { label: "Live demo →", href: "https://luminareachanalyticsagent-project-2.vercel.app" },

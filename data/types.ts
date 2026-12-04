@@ -20,6 +20,21 @@ export interface Link {
   href: string
 }
 
+/** A screenshot or a short silent looping video, stored under public/media/<item id>/. */
+export interface Media {
+  kind: "image" | "video"
+  /** Path under public/, e.g. "/media/lyricmood/demo.webp". */
+  src: string
+  /** Still frame for a video; required when kind is "video". */
+  poster?: string
+  /** What the picture shows, for screen readers. */
+  alt: string
+  /** One line under the picture. */
+  caption: string
+  width: number
+  height: number
+}
+
 export interface Item {
   /** Stable id, used in the URL hash: #experience/<id>. */
   id: string
@@ -36,4 +51,6 @@ export interface Item {
   why: Point[]
   stack: string[]
   links: Link[]
+  /** Demo pictures and clips; the first is shown large, at most three. */
+  media?: Media[]
 }

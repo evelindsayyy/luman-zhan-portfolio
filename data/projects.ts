@@ -64,6 +64,33 @@ export const projects: Project[] = [
       },
     ],
     stack: ["DistilBERT", "ONNX Runtime", "SHAP", "scikit-learn", "FastAPI", "Qdrant", "Docker", "GitHub Actions"],
+    media: [
+      {
+        kind: "image",
+        src: "/media/lyricmood/demo.webp",
+        alt: "LyricMood live demo: a sad verse pasted in, read as Sad at 43% confidence, with the probability of each of the five moods",
+        caption: "Paste a verse; the model reads its mood.",
+        width: 1123,
+        height: 1200,
+      },
+      {
+        kind: "video",
+        src: "/media/lyricmood/demo.mp4",
+        poster: "/media/lyricmood/demo-poster.webp",
+        alt: "LyricMood demo clip: a verse is read as Angry at 31%, then the SHAP chart of the words behind it and the most similar songs",
+        caption: "From a verse to its mood, the words behind it, and similar songs.",
+        width: 960,
+        height: 942,
+      },
+      {
+        kind: "image",
+        src: "/media/lyricmood/shap.webp",
+        alt: "SHAP chart of the ten words that pushed one verse toward Angry, such as pretending, forever and inside, and one word, selfish, that pushed away",
+        caption: "SHAP shows which words drove the prediction.",
+        width: 840,
+        height: 540,
+      },
+    ],
     links: [
       { label: "View on GitHub →", href: "https://github.com/evelindsayyy/lyrics_mood_predictor" },
       { label: "Live demo →", href: "https://lyricsmoodpredictor-zrtbnhzdwavalcsqriyexb.streamlit.app/" },
@@ -117,6 +144,24 @@ export const projects: Project[] = [
       },
     ],
     stack: ["PyTorch", "Hugging Face Transformers", "Pythia", "scikit-learn", "Colab", "pytest"],
+    media: [
+      {
+        kind: "image",
+        src: "/media/recall/auc-2.8b.webp",
+        alt: "Bar chart of mean ROC-AUC across 3 seeds on Pythia-2.8B: loss baseline 0.615, ReCaLL with 1, 2 and 4 shots 0.827, 0.852 and 0.899",
+        caption: "Pythia-2.8B: ReCaLL beats the loss baseline at every shot count.",
+        width: 1260,
+        height: 810,
+      },
+      {
+        kind: "image",
+        src: "/media/recall/auc-70m.webp",
+        alt: "Bar chart of mean ROC-AUC across 3 seeds on Pythia-70M: loss baseline 0.542, ReCaLL with 1, 2 and 4 shots 0.759, 0.759 and 0.802",
+        caption: "Pythia-70M: the same direction on a laptop-size model.",
+        width: 1260,
+        height: 810,
+      },
+    ],
     links: [{ label: "View on GitHub →", href: "https://github.com/evelindsayyy/recall-mini-reproduction" }],
   },
 ]
