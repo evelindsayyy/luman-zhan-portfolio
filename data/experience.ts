@@ -156,6 +156,14 @@ export const experience: Experience[] = [
         width: 1280,
         height: 820,
       },
+      {
+        kind: "image",
+        src: "/media/lumina-reach/answer.webp",
+        alt: "Lumina answering whether to move budget to Microsoft: a short answer, then a table comparing Google Ads and Microsoft Advertising on spend, clicks, CPC, CTR, conversion rate and CPA",
+        caption: "The live demo answering an example question about moving budget between search engines.",
+        width: 808,
+        height: 698,
+      },
     ],
     links: [
       { label: "View on GitHub →", href: "https://github.com/evelindsayyy/lumina_reach_analytics_agent-project" },
